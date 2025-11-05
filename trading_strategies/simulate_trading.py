@@ -29,9 +29,15 @@ def simulate_paper_trading(iterations: int = 100):
     """Simulate paper trading for multiple strategies"""
     print("Initializing Strategy Manager...")
     manager = StrategyManager()
-    manager.initialize_default_strategies()
 
-    print(f"Initialized {len(manager.strategies)} strategies")
+    # Try to load existing config, otherwise initialize defaults
+    manager.load_config()
+    if len(manager.strategies) == 0:
+        print("No saved strategies found. Initializing defaults...")
+        manager.initialize_default_strategies()
+        manager.save_config()
+
+    print(f"Loaded {len(manager.strategies)} strategies")
     print("Starting paper trading simulation...\n")
 
     # Initial prices for different symbols
@@ -55,6 +61,7 @@ def simulate_paper_trading(iterations: int = 100):
         # Save strategy states periodically
         if (i + 1) % 10 == 0:
             manager.save_all_strategies()
+            manager.save_config()
             manager.export_dashboard_data()
             print(f"  Saved strategy states at iteration {i+1}")
 
@@ -73,6 +80,7 @@ def simulate_paper_trading(iterations: int = 100):
     # Final save
     print("\nSimulation complete! Saving final states...")
     manager.save_all_strategies()
+    manager.save_config()
     dashboard_file = manager.export_dashboard_data()
 
     print(f"\n{'='*60}")

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
+import { AddStrategyDialog } from '@/components/AddStrategyDialog';
 import {
   TrendingUp,
   TrendingDown,
@@ -16,7 +17,10 @@ import {
   RefreshCw,
   Clock,
   CheckCircle2,
-  XCircle
+  XCircle,
+  Trash2,
+  Play,
+  Pause
 } from 'lucide-react';
 
 const TradingStrategiesDashboard = () => {
@@ -88,6 +92,48 @@ const TradingStrategiesDashboard = () => {
         return <PauseCircle className="h-3 w-3" />;
       default:
         return <Activity className="h-3 w-3" />;
+    }
+  };
+
+  const handleDeleteStrategy = async (strategyId) => {
+    if (!confirm('Are you sure you want to remove this strategy?')) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/strategies/${strategyId}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete strategy');
+      }
+
+      await fetchData(); // Refresh the data
+    } catch (err) {
+      alert('Failed to delete strategy. Please try again.');
+      console.error(err);
+    }
+  };
+
+  const handleToggleStrategy = async (strategyId, currentStatus) => {
+    const action = currentStatus === 'active' ? 'pause' : 'resume';
+
+    try {
+      const response = await fetch(`/api/strategies/${strategyId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update strategy');
+      }
+
+      await fetchData(); // Refresh the data
+    } catch (err) {
+      alert('Failed to update strategy. Please try again.');
+      console.error(err);
     }
   };
 
@@ -237,8 +283,11 @@ const TradingStrategiesDashboard = () => {
         {/* Strategies List */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Active Strategies</h2>
-            <Badge variant="outline">{strategies.length} strategies</Badge>
+            <h2 className="text-lg font-semibold">Strategies</h2>
+            <div className="flex items-center gap-3">
+              <Badge variant="outline">{strategies.length} strategies</Badge>
+              <AddStrategyDialog onStrategyAdded={fetchData} />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4">
@@ -279,6 +328,33 @@ const TradingStrategiesDashboard = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
+                  <div className="flex items-center justify-end gap-2 mb-4">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleToggleStrategy(strategy.id, strategy.status)}
+                    >
+                      {strategy.status === 'active' ? (
+                        <>
+                          <Pause className="h-3 w-3 mr-1" />
+                          Pause
+                        </>
+                      ) : (
+                        <>
+                          <Play className="h-3 w-3 mr-1" />
+                          Resume
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => handleDeleteStrategy(strategy.id)}
+                    >
+                      <Trash2 className="h-3 w-3 mr-1" />
+                      Remove
+                    </Button>
+                  </div>
                   <Separator className="mb-4" />
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
                     <div>

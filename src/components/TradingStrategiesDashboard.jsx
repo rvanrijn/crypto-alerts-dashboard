@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Separator } from '@/components/ui/separator';
 import {
   TrendingUp,
   TrendingDown,
@@ -10,7 +14,9 @@ import {
   PlayCircle,
   PauseCircle,
   RefreshCw,
-  Clock
+  Clock,
+  CheckCircle2,
+  XCircle
 } from 'lucide-react';
 
 const TradingStrategiesDashboard = () => {
@@ -61,27 +67,27 @@ const TradingStrategiesDashboard = () => {
     return value >= 0 ? `+${formatted}%` : `${formatted}%`;
   };
 
-  const getStatusColor = (status) => {
+  const getStatusVariant = (status) => {
     switch (status) {
       case 'active':
-        return 'text-green-600 bg-green-50';
+        return 'default';
       case 'paused':
-        return 'text-yellow-600 bg-yellow-50';
+        return 'secondary';
       case 'stopped':
-        return 'text-red-600 bg-red-50';
+        return 'destructive';
       default:
-        return 'text-gray-600 bg-gray-50';
+        return 'outline';
     }
   };
 
   const getStatusIcon = (status) => {
     switch (status) {
       case 'active':
-        return <PlayCircle className="h-4 w-4" />;
+        return <PlayCircle className="h-3 w-3" />;
       case 'paused':
-        return <PauseCircle className="h-4 w-4" />;
+        return <PauseCircle className="h-3 w-3" />;
       default:
-        return <Activity className="h-4 w-4" />;
+        return <Activity className="h-3 w-3" />;
     }
   };
 
@@ -140,16 +146,17 @@ const TradingStrategiesDashboard = () => {
               <h1 className="text-xl font-bold">Trading Strategies Dashboard</h1>
             </div>
             <div className="flex items-center space-x-4">
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={fetchData}
-                className="flex items-center text-sm text-gray-600 hover:text-gray-900"
                 disabled={loading}
               >
-                <RefreshCw className={`h-4 w-4 mr-1 ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
                 Refresh
-              </button>
+              </Button>
               {lastUpdated && (
-                <div className="flex items-center text-xs text-gray-500">
+                <div className="flex items-center text-xs text-muted-foreground">
                   <Clock className="h-3 w-3 mr-1" />
                   {lastUpdated.toLocaleTimeString()}
                 </div>
@@ -166,11 +173,11 @@ const TradingStrategiesDashboard = () => {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Strategies</CardTitle>
-              <Target className="h-4 w-4 text-blue-500" />
+              <Target className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{summary.total_strategies}</div>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {summary.active_strategies} active
                 {summary.paused_strategies > 0 && `, ${summary.paused_strategies} paused`}
               </p>
@@ -181,9 +188,9 @@ const TradingStrategiesDashboard = () => {
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total P&L</CardTitle>
               {summary.total_pnl >= 0 ? (
-                <TrendingUp className="h-4 w-4 text-green-500" />
+                <TrendingUp className="h-4 w-4 text-green-600" />
               ) : (
-                <TrendingDown className="h-4 w-4 text-red-500" />
+                <TrendingDown className="h-4 w-4 text-red-600" />
               )}
             </CardHeader>
             <CardContent>
@@ -194,31 +201,31 @@ const TradingStrategiesDashboard = () => {
               >
                 {formatCurrency(summary.total_pnl)}
               </div>
-              <p className="text-xs text-gray-500 mt-1">Across all strategies</p>
+              <p className="text-xs text-muted-foreground mt-1">Across all strategies</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Trades</CardTitle>
-              <Activity className="h-4 w-4 text-purple-500" />
+              <Activity className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{summary.total_trades}</div>
-              <p className="text-xs text-gray-500 mt-1">Paper trading</p>
+              <p className="text-xs text-muted-foreground mt-1">Paper trading</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Profitable Strategies</CardTitle>
-              <DollarSign className="h-4 w-4 text-yellow-500" />
+              <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
                 {summary.profitable_strategies}/{summary.total_strategies}
               </div>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {summary.total_strategies > 0
                   ? `${((summary.profitable_strategies / summary.total_strategies) * 100).toFixed(0)}% success rate`
                   : 'No data'}
@@ -231,78 +238,88 @@ const TradingStrategiesDashboard = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">Active Strategies</h2>
-            <span className="text-sm text-gray-500">{strategies.length} strategies</span>
+            <Badge variant="outline">{strategies.length} strategies</Badge>
           </div>
 
           <div className="grid grid-cols-1 gap-4">
             {strategies.map((strategy, index) => (
-              <Card key={index} className="hover:shadow-md transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between mb-4">
+              <Card key={index} className="hover:shadow-lg transition-shadow">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <div className="flex items-center space-x-2 mb-1">
-                        <h3 className="text-lg font-semibold">{strategy.name}</h3>
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium flex items-center space-x-1 ${getStatusColor(
-                            strategy.status
-                          )}`}
-                        >
+                      <div className="flex items-center space-x-2 mb-2">
+                        <CardTitle className="text-xl">{strategy.name}</CardTitle>
+                        <Badge variant={getStatusVariant(strategy.status)} className="flex items-center gap-1">
                           {getStatusIcon(strategy.status)}
                           <span className="capitalize">{strategy.status}</span>
-                        </span>
+                        </Badge>
                       </div>
-                      <p className="text-sm text-gray-600 mb-2">{strategy.description}</p>
-                      <div className="flex items-center space-x-4 text-sm text-gray-500">
-                        <span className="font-medium">{strategy.symbol}</span>
-                        <span>•</span>
-                        <span>{strategy.timeframe}</span>
-                        <span>•</span>
-                        <span>{strategy.trades_count} trades</span>
+                      <CardDescription>{strategy.description}</CardDescription>
+                      <div className="flex items-center space-x-3 mt-3 text-sm">
+                        <Badge variant="secondary">{strategy.symbol}</Badge>
+                        <Separator orientation="vertical" className="h-4" />
+                        <span className="text-muted-foreground">{strategy.timeframe}</span>
+                        <Separator orientation="vertical" className="h-4" />
+                        <span className="text-muted-foreground">{strategy.trades_count} trades</span>
                       </div>
                     </div>
 
                     <div className="text-right ml-4">
                       <div
-                        className={`text-2xl font-bold ${
+                        className={`text-3xl font-bold ${
                           strategy.pnl_percentage >= 0 ? 'text-green-600' : 'text-red-600'
                         }`}
                       >
                         {formatPercentage(strategy.pnl_percentage)}
                       </div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-sm text-muted-foreground mt-1">
                         {formatCurrency(strategy.total_pnl)}
                       </div>
                     </div>
                   </div>
-
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4 pt-4 border-t border-gray-200">
+                </CardHeader>
+                <CardContent>
+                  <Separator className="mb-4" />
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
                     <div>
-                      <p className="text-xs text-gray-500 mb-1">Balance</p>
+                      <p className="text-xs text-muted-foreground mb-1">Balance</p>
                       <p className="text-sm font-semibold">
                         {formatCurrency(strategy.current_balance)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500 mb-1">Win Rate</p>
+                      <p className="text-xs text-muted-foreground mb-1">Win Rate</p>
                       <p className="text-sm font-semibold">
                         {strategy.win_rate.toFixed(1)}%
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500 mb-1">Winning Trades</p>
+                      <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                        <CheckCircle2 className="h-3 w-3 text-green-600" />
+                        Wins
+                      </p>
                       <p className="text-sm font-semibold text-green-600">
                         {strategy.winning_trades}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500 mb-1">Losing Trades</p>
+                      <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                        <XCircle className="h-3 w-3 text-red-600" />
+                        Losses
+                      </p>
                       <p className="text-sm font-semibold text-red-600">
                         {strategy.losing_trades}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500 mb-1">Open Positions</p>
-                      <p className="text-sm font-semibold">{strategy.open_positions}</p>
+                      <p className="text-xs text-muted-foreground mb-1">Open Positions</p>
+                      <p className="text-sm font-semibold">
+                        {strategy.open_positions > 0 ? (
+                          <Badge variant="outline">{strategy.open_positions}</Badge>
+                        ) : (
+                          <span className="text-muted-foreground">0</span>
+                        )}
+                      </p>
                     </div>
                   </div>
                 </CardContent>
